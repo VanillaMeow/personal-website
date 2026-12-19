@@ -35,8 +35,15 @@ function writeCache(slug: string, data: RepoInfo): void {
     }
 }
 
+// Bare slugs belong to the default owner; owner/repo slugs are used as is
+function fullName(slug: string, owner: string): string {
+    return slug.includes('/') ? slug : `${owner}/${slug}`;
+}
+
 async function fetchRepo(slug: string, owner: string): Promise<void> {
-    const res = await fetch(`https://api.github.com/repos/${owner}/${slug}`);
+    const res = await fetch(
+        `https://api.github.com/repos/${fullName(slug, owner)}`,
+    );
     if (!res.ok) {
         throw new Error(`${res.status}`);
     }
@@ -71,10 +78,10 @@ export function fetchRepos(
 
         // Placeholder while loading
         repoCache[slug] = {
-            name: slug,
+            name: slug.split('/').pop() ?? slug,
             description: null,
             language: null,
-            url: `${baseUrl}${slug}`,
+            url: `${baseUrl}${fullName(slug, owner)}`,
             loaded: false,
         };
         toFetch.push(slug);

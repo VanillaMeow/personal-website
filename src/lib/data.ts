@@ -49,16 +49,18 @@ export const SOCIALS: SocialLink[] = [
 //
 
 export const GITHUB_OWNER = 'VanillaMeow';
-export const REPO_BASE = `https://github.com/${GITHUB_OWNER}/`;
+export const REPO_BASE = 'https://github.com/';
 
+// Bare names belong to GITHUB_OWNER; use owner/repo for anyone else's
 export const REPO_SLUGS: string[] = [
     'personal-website',
+    'flowa',
+    'fleasion/Fleasion',
+    'moist-bot',
     'wf-market-checker',
     'PinkCatBoo-Personal-Edit',
-    'Stylis-Fed',
-    'moist-bot',
-    'roblox-solidmodel-converter-opus-vibe',
     'PF-Animation-EQs',
+    'Stylis-Fed',
 ] as const;
 
 //

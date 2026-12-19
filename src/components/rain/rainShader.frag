@@ -2,10 +2,9 @@
 
 precision mediump float;
 
-in float v_opacity;
+flat in mediump vec4 v_color;
 out vec4 fragColor;
 
-// Rain color: rgb(174, 194, 224)
 void main() {
-    fragColor = vec4(0.682f, 0.761f, 0.878f, v_opacity);
+    fragColor = v_color;
 }

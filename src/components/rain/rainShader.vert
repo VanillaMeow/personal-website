@@ -1,48 +1,40 @@
 #version 300 es
 
-layout(location = 0) in float a_x;
-layout(location = 1) in float a_speed_t;
-layout(location = 2) in float a_length_t;
-layout(location = 3) in float a_phase;
-
-uniform vec2 u_resolution;
+in vec4 a_drop;
 uniform float u_time;
-uniform int u_drop_count;
 
-out float v_opacity;
+flat out mediump vec4 v_color;
 
-const int OPACITY_BUCKET_COUNT = 4;
-const float OPACITY_BUCKETS[OPACITY_BUCKET_COUNT] = float[OPACITY_BUCKET_COUNT](0.1f, 0.2f, 0.3f, 0.4f);
+// Speed and length scale with the canvas height, using 1080p as the baseline
+const float MIN_SPEED = 250.0 / 1080.0;
+const float MAX_SPEED = 1248.0 / 1080.0;
+const float MIN_LENGTH = 15.0 / 1080.0;
+const float MAX_LENGTH = 40.0 / 1080.0;
 
-// Speed range: 250–1248 px/s at 1080p baseline
-const float MIN_SPEED = 250.0f / 1080.0f;
-const float MAX_SPEED = 1248.0f / 1080.0f;
+const float MIN_OPACITY = 0.1;
+const float MAX_OPACITY = 0.4;
 
-// Length range: 15–40 px at 1080p baseline
-const float MIN_LEN = 15.0f / 1080.0f;
-const float MAX_LEN = 40.0f / 1080.0f;
+const vec3 RAIN_COLOR = vec3(0.682, 0.761, 0.878);
 
 void main() {
-    // gl_VertexID is 0 for the top vertex and 1 for the bottom vertex of each drop
-    // This lets a single instance drive both endpoints of the line segment
-    float isBottom = float(gl_VertexID);
+    // The instance buffer packs X position, speed factor, length factor, and phase
+    float xPosition = a_drop.x;
+    float speed = mix(MIN_SPEED, MAX_SPEED, a_drop.y);
+    float length = mix(MIN_LENGTH, MAX_LENGTH, a_drop.z);
+    float startingPhase = a_drop.w;
 
-    float speed = mix(MIN_SPEED, MAX_SPEED, a_speed_t);
-    float length = mix(MIN_LEN, MAX_LEN, a_length_t);
+    // Vertex 0 is the top endpoint; vertex 1 adds the drop's length
+    float topPosition = fract(startingPhase + speed * u_time);
+    float bottomOffset = float(gl_VertexID) * length;
+    float yPosition = topPosition + bottomOffset;
 
-    // Advance the drop's Y position over time, wrapping in [0, 1) so it loops
-    float yNorm = fract(a_phase + speed * u_time);
+    // Map directly to clip space and flip Y so positive motion falls downward
+    vec2 clipPosition = vec2(xPosition, yPosition) * 2.0 - 1.0;
+    gl_Position = vec4(clipPosition.x, -clipPosition.y, 0.0, 1.0);
 
-    // Convert normalized coords to pixels, offsetting the bottom vertex by the drop length
-    float px = a_x * u_resolution.x;
-    float py = yNorm * u_resolution.y + isBottom * (length * u_resolution.y);
+    // Reuse the random length factor so longer drops are brighter
+    float opacity = mix(MIN_OPACITY, MAX_OPACITY, a_drop.z);
 
-    // Map pixel coords to clip space
-    // Y is flipped because pixel Y grows downward
-    vec2 ndc = (vec2(px, py) / u_resolution) * 2.0f - 1.0f;
-    gl_Position = vec4(ndc.x, -ndc.y, 0.0f, 1.0f);
-
-    int perBucket = max(1, u_drop_count / OPACITY_BUCKET_COUNT);
-    int bucket = min(gl_InstanceID / perBucket, OPACITY_BUCKET_COUNT - 1);
-    v_opacity = OPACITY_BUCKETS[bucket];
+    // Premultiply once per endpoint and share the color across the entire line
+    v_color = vec4(RAIN_COLOR * opacity, opacity);
 }

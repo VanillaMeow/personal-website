@@ -66,9 +66,9 @@
                 <div class="flex items-center gap-2 w-full">
                     <span class="i-simple-icons-github text-sm text-white/40"
                     ></span>
-                    <span class="text-sm font-medium text-white/90"
-                        >{repo.name}</span
-                    >
+                    <span class="text-sm font-medium text-white/90">
+                        {repo.name}
+                    </span>
                 </div>
                 {#if repo.loaded}
                     <p

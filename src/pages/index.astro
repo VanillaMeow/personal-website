@@ -41,9 +41,7 @@ const optimizedAvatar = await getImage({
     <Rain client:load />
 
     <!-- Main content -->
-    <main
-        class='relative z-10 flex items-center justify-center min-h-dvh p-2 sm:p-4'
-    >
+    <main class='relative z-10 flex items-center justify-center min-h-dvh p-2 sm:p-4'>
         <Card client:load avatarSrc={optimizedAvatar.src} />
     </main>
 </Layout>
